@@ -1,7 +1,3 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Routes, Route } from "react-router-dom";
 
 // Pages principales
@@ -28,9 +24,12 @@ import Autres from "./pages/categories/Autres";
 // Page produit générique
 import ProductPage from "./pages/products/ProductPage";
 
-const queryClient = new QueryClient();
 
 /**
+ * 06/12/2026 : retrait de QueryClientProvider, TooltipProvider et des deux
+ * Toaster — aucun composant ne s'en servait (~200 Ko de JavaScript à exécuter
+ * sur chaque page d'annonce ; la vitesse compte dans la note Google Ads).
+ *
  * Arbre de l'application SANS routeur ni HelmetProvider : ces deux-là sont
  * fournis par l'appelant, pour que le même arbre serve au navigateur
  * (BrowserRouter, dans App.tsx) et au prérendu Node (StaticRouter, dans
@@ -38,10 +37,6 @@ const queryClient = new QueryClient();
  * scripts/gen-sitemap.mjs si elle a vocation à être indexée.
  */
 const AppShell = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
       <Routes>
         {/* Pages principales */}
         <Route path="/" element={<Homepage />} />
@@ -75,8 +70,6 @@ const AppShell = () => (
         {/* 404 */}
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </TooltipProvider>
-  </QueryClientProvider>
 );
 
 export default AppShell;
