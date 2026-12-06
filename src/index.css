@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap');
+/* Polices Google : chargées depuis index.html, sans bloquer l'affichage (06/12/2026). */
 
 @tailwind base;
 @tailwind components;
