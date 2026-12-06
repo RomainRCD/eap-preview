@@ -60,9 +60,24 @@
           if (envoi) gtag('event', 'conversion', { send_to: envoi });
         };
 
-        var s = document.createElement('script');
-        s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JCGCRQ5GCD';
-        document.head.appendChild(s);
+        // gtag.js (≈340 Ko) n'est plus chargé en même temps que la page : il
+        // bloquait le fil principal ~0,4 s sur mobile et pesait dans la note
+        // « expérience sur la page de destination » de Google Ads (06/12/2026).
+        // Il part après le chargement, dès que le navigateur est libre (2 s au
+        // plus tard). Rien n'est perdu : tous les appels gtag() faits avant
+        // attendent dans dataLayer et sont envoyés à son arrivée.
+        function chargerGtag(){
+          if (window.__eapGtagCharge) return; window.__eapGtagCharge = true;
+          var s = document.createElement('script');
+          s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=G-JCGCRQ5GCD';
+          document.head.appendChild(s);
+        }
+        function apresChargement(){
+          if ('requestIdleCallback' in window) requestIdleCallback(chargerGtag, { timeout: 2000 });
+          else setTimeout(chargerGtag, 1);
+        }
+        if (document.readyState === 'complete') apresChargement();
+        else window.addEventListener('load', apresChargement);
 
         function accepter(){ gtag('consent', 'update', GRANTED); }
 
@@ -215,6 +230,13 @@
       })();
     </script>
     <link rel="icon" href="/favicon.png" type="image/png" />
+    <!-- Polices : connexion ouverte tôt, feuille chargée sans bloquer l'affichage
+         (auparavant @import dans index.css : deux allers-retours bloquants en chaîne). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" /></noscript>
     <!--seo-defaults-start-->
     <!-- Balises par défaut. Sur les pages prérendues (scripts/prerender.mjs),
          ce bloc est REMPLACÉ par les balises de la page. Ne pas y ajouter de
